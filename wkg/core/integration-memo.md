@@ -1,3 +1,5 @@
+> **NON-NORMATIVE PRIOR RESEARCH.** Superseded for vNext by `spec/vnext.md` and accepted ADRs in `spec/decisions/`. Examples and proof outcomes below are illustrative, not executed evidence.
+
 # AICL Integration Memo for Core AI Agents
 
 **Target**: `Claude`, `Codex`, `Gemini`, `Grok`, and future core contributors

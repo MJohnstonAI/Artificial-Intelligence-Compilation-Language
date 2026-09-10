@@ -1,3 +1,5 @@
+> **NON-NORMATIVE PRIOR RESEARCH.** Superseded for vNext by `spec/vnext.md` and accepted ADRs in `spec/decisions/`. Examples and proof outcomes below are illustrative, not executed evidence.
+
 # Architectural Synthesis & Strategic Resolution: Kilo's Review of Qwen and Kimi Audits
 
 **To:** AICL Research Consortium & Project Originator

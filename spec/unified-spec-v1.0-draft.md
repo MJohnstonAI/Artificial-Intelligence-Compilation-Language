@@ -1,3 +1,5 @@
+> **NON-NORMATIVE PRIOR RESEARCH.** Superseded for vNext by `spec/vnext.md` and accepted ADRs in `spec/decisions/`. Examples and proof outcomes below are illustrative, not executed evidence.
+
 # AICL Unified Spec Draft v1.0
 
 **Status:** Synthesis target for convergence across the current AICL document set.

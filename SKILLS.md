@@ -1,3 +1,5 @@
+> **NON-NORMATIVE PRIOR RESEARCH.** Superseded for vNext by `spec/vnext.md` and accepted ADRs in `spec/decisions/`. Examples and proof outcomes below are illustrative, not executed evidence.
+
 # SKILLS.md
 
 This file describes the AICL skill layer for AI agents, contributors, and future tooling.

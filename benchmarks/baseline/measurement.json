@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "experiment": "standalone-coding-agent-todo",
+  "startedAt": "2026-09-10T09:09:58Z",
+  "initialSourceCompleteAt": "2026-09-10T09:11:27Z",
+  "sessionChangeCompleteAt": "2026-09-10T09:11:35Z",
+  "stateTestsCompleteAt": "2026-09-10T09:12:13Z",
+  "initialSourceElapsedSeconds": 89,
+  "sessionChangeElapsedSeconds": 8,
+  "throughStateTestsElapsedSeconds": 135,
+  "clockResolutionSeconds": 1,
+  "implementationRetries": 0,
+  "humanInterventionsAfterDispatch": 0,
+  "coordinationMessagesBeforeStateTestCompletion": 1,
+  "tokenUsage": null,
+  "tokenUsageReason": "Per-agent token consumption is not exposed by the available tools.",
+  "stateTests": { "command": "node --test benchmarks/baseline/state.test.mjs", "passed": 7, "failed": 0, "durationMs": 220.954 },
+  "initialFiles": ["index.html", "styles.css", "state.mjs", "storage.mjs", "app.mjs"],
+  "requirementChangeFiles": ["storage.mjs"],
+  "preservedFiles": ["index.html", "styles.css", "state.mjs", "app.mjs"],
+  "browserAcceptance": "Run and reported separately by the parent agent using shared independent acceptance tests."
+}

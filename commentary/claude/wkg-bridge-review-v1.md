@@ -1,3 +1,5 @@
+> **NON-NORMATIVE PRIOR RESEARCH.** Superseded for vNext by `spec/vnext.md` and accepted ADRs in `spec/decisions/`. Examples and proof outcomes below are illustrative, not executed evidence.
+
 # CLAUDE_WKG_BRIDGE_REVIEW_v1.md
 
 **Reviewer:** Claude (Anthropic) — low-token pass  

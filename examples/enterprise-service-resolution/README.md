@@ -1,3 +1,5 @@
+> **NON-NORMATIVE PRIOR RESEARCH.** Superseded for vNext by `spec/vnext.md` and accepted ADRs in `spec/decisions/`. Examples and proof outcomes below are illustrative, not executed evidence.
+
 # Enterprise Service Resolution — Serious AICL Demonstration
 
 This example exists to demonstrate AICL as a **serious semantic systems language**, not as a game-specific language.

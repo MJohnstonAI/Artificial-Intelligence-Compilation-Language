@@ -1,0 +1,60 @@
+{
+  "version": "1",
+  "anchors": [
+    {
+      "id": "goal.todos",
+      "type": "Goal",
+      "meaning": "Create, toggle and delete todos"
+    },
+    {
+      "id": "goal.restored",
+      "type": "Goal",
+      "meaning": "Restore todos after reload within permitted storage lifetime"
+    },
+    {
+      "id": "todo.manage",
+      "type": "Capability",
+      "meaning": "todo.manage"
+    },
+    {
+      "id": "storage.persistent",
+      "type": "Capability",
+      "meaning": "storage.persistent"
+    },
+    {
+      "id": "storage.session",
+      "type": "Capability",
+      "meaning": "storage.session"
+    },
+    {
+      "id": "effect.state",
+      "type": "Effect",
+      "meaning": "effect.state"
+    },
+    {
+      "id": "effect.persistent",
+      "type": "Effect",
+      "meaning": "effect.persistent"
+    },
+    {
+      "id": "effect.session",
+      "type": "Effect",
+      "meaning": "effect.session"
+    },
+    {
+      "id": "policy.offline",
+      "type": "Policy",
+      "meaning": "No application-initiated network connections; local static document loading only"
+    },
+    {
+      "id": "state.todos",
+      "type": "State",
+      "meaning": "Todo collection"
+    },
+    {
+      "id": "data.todo",
+      "type": "Entity",
+      "meaning": "User-entered todo text and completion state"
+    }
+  ]
+}

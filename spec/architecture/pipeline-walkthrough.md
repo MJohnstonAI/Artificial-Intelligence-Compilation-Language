@@ -1,3 +1,5 @@
+> **NON-NORMATIVE PRIOR RESEARCH.** Superseded for vNext by `spec/vnext.md` and accepted ADRs in `spec/decisions/`. Examples and proof outcomes below are illustrative, not executed evidence.
+
 # AICL Pipeline Walkthrough
 **Document type:** Worked example — complete pipeline trace  
 **Status:** Reference document for specification validation and grant applications  

@@ -1,0 +1,83 @@
+{
+  "effects": [
+    {
+      "id": "effect.state",
+      "kind": "state",
+      "lifetime": "none",
+      "anchor": "effect.state"
+    },
+    {
+      "id": "effect.persistent",
+      "kind": "storage",
+      "lifetime": "persistent",
+      "anchor": "effect.persistent"
+    },
+    {
+      "id": "effect.session",
+      "kind": "storage",
+      "lifetime": "session",
+      "anchor": "effect.session"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "todo.manage",
+      "anchor": "todo.manage",
+      "goal": "goal.todos",
+      "effects": [
+        "effect.state"
+      ],
+      "acceptance": "create-toggle-delete"
+    },
+    {
+      "id": "storage.persistent",
+      "anchor": "storage.persistent",
+      "goal": "goal.restored",
+      "effects": [
+        "effect.persistent"
+      ],
+      "acceptance": "restore-on-reload"
+    },
+    {
+      "id": "storage.session",
+      "anchor": "storage.session",
+      "goal": "goal.restored",
+      "effects": [
+        "effect.session"
+      ],
+      "acceptance": "restore-on-reload"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "binding.todo.manage",
+      "capability": "todo.manage",
+      "target": "web.offline",
+      "adapter": "offline-web/1",
+      "effects": [
+        "effect.state"
+      ],
+      "secretRefs": []
+    },
+    {
+      "id": "binding.storage.persistent",
+      "capability": "storage.persistent",
+      "target": "web.offline",
+      "adapter": "offline-web/1",
+      "effects": [
+        "effect.persistent"
+      ],
+      "secretRefs": []
+    },
+    {
+      "id": "binding.storage.session",
+      "capability": "storage.session",
+      "target": "web.offline",
+      "adapter": "offline-web/1",
+      "effects": [
+        "effect.session"
+      ],
+      "secretRefs": []
+    }
+  ]
+}

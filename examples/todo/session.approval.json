@@ -1,0 +1,11 @@
+{
+  "algorithm": "Ed25519",
+  "authority": "fixture.research",
+  "scope": "research-build",
+  "icc": "c99565715ed971b04e01951bb6a1a78594b2072dc4147f2363c6c27102cd3781",
+  "revision": 2,
+  "parent": "6493e3ea279c2a840d870d36c0086f1b52cdd1b13bf5864dc17eac5bd13ef9f0",
+  "notBefore": 1788998400,
+  "expires": 2104531200,
+  "signature": "Widonwe3WIOxRcFSI1Yxc30MVtQfVw90ELGR191nVVgZ/x1N5yLuS+VI3mUR/XkOqXrsWgvoTA32jAa2RALjAw=="
+}

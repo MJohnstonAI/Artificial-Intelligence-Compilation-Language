@@ -1,0 +1,973 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aicl:vnext:1",
+  "$defs": {
+    "Requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "goal",
+        "capability",
+        "acceptance"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._:-]*$"
+        },
+        "goal": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._:-]*$"
+        },
+        "capability": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._:-]*$"
+        },
+        "acceptance": {
+          "enum": [
+            "create-toggle-delete",
+            "restore-on-reload"
+          ]
+        }
+      }
+    },
+    "ICC": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile",
+        "id",
+        "revision",
+        "parent",
+        "snapshot",
+        "target",
+        "requirements",
+        "policies"
+      ],
+      "properties": {
+        "profile": {
+          "const": "aicl.offline-todo/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._:-]*$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "snapshot": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "target": {
+          "const": "web.offline"
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Requirement"
+          },
+          "uniqueItems": true,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "policies": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "network",
+            "secrets",
+            "storage"
+          ],
+          "properties": {
+            "network": {
+              "const": "deny"
+            },
+            "secrets": {
+              "const": "deny"
+            },
+            "storage": {
+              "enum": [
+                "persistent",
+                "session"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "ApprovalEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "authority",
+        "scope",
+        "icc",
+        "revision",
+        "parent",
+        "notBefore",
+        "expires",
+        "signature"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "Ed25519"
+        },
+        "authority": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._:-]*$"
+        },
+        "scope": {
+          "const": "research-build"
+        },
+        "icc": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "notBefore": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "expires": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9+/]{86}==$"
+        }
+      }
+    },
+    "WKGSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "anchors"
+      ],
+      "properties": {
+        "version": {
+          "const": "1"
+        },
+        "anchors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "type",
+              "meaning"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9._:-]*$"
+              },
+              "type": {
+                "enum": [
+                  "Goal",
+                  "Capability",
+                  "Policy",
+                  "State",
+                  "Entity",
+                  "Effect"
+                ]
+              },
+              "meaning": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "Effect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "lifetime",
+        "anchor"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._:-]*$"
+        },
+        "kind": {
+          "enum": [
+            "state",
+            "storage",
+            "network"
+          ]
+        },
+        "lifetime": {
+          "enum": [
+            "none",
+            "persistent",
+            "session"
+          ]
+        },
+        "anchor": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._:-]*$"
+        }
+      }
+    },
+    "CapabilityContract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "anchor",
+        "goal",
+        "effects",
+        "acceptance"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._:-]*$"
+        },
+        "anchor": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._:-]*$"
+        },
+        "goal": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._:-]*$"
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._:-]*$"
+          },
+          "uniqueItems": true
+        },
+        "acceptance": {
+          "enum": [
+            "create-toggle-delete",
+            "restore-on-reload"
+          ]
+        }
+      }
+    },
+    "CapabilityBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "capability",
+        "target",
+        "adapter",
+        "effects",
+        "secretRefs"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._:-]*$"
+        },
+        "capability": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._:-]*$"
+        },
+        "target": {
+          "const": "web.offline"
+        },
+        "adapter": {
+          "const": "offline-web/1"
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._:-]*$"
+          },
+          "uniqueItems": true
+        },
+        "secretRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._:-]*$"
+          },
+          "uniqueItems": true,
+          "maxItems": 0
+        }
+      }
+    },
+    "RuntimeGrant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "binding",
+        "effects",
+        "actor",
+        "scope"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._:-]*$"
+        },
+        "binding": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._:-]*$"
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._:-]*$"
+          },
+          "uniqueItems": true
+        },
+        "actor": {
+          "const": "actor.browser"
+        },
+        "scope": {
+          "const": "research-browser-origin"
+        }
+      }
+    },
+    "Node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "anchor",
+        "label",
+        "refs"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._:-]*$"
+        },
+        "kind": {
+          "enum": [
+            "Requirement",
+            "Goal",
+            "Constraint",
+            "Policy",
+            "Capability",
+            "Binding",
+            "Effect",
+            "Permission",
+            "Data",
+            "DataFlow",
+            "State",
+            "Actor",
+            "TrustBoundary",
+            "Target",
+            "Test",
+            "ProofObligation",
+            "Artifact",
+            "ProvenanceReference"
+          ]
+        },
+        "anchor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._:-]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._:-]*$"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "Edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "relation",
+        "sources",
+        "targets"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._:-]*$"
+        },
+        "relation": {
+          "enum": [
+            "depends_on",
+            "jointly_requires"
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._:-]*$"
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._:-]*$"
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        }
+      }
+    },
+    "SHG": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "icc",
+        "snapshot",
+        "nodes",
+        "edges"
+      ],
+      "properties": {
+        "version": {
+          "const": "1"
+        },
+        "icc": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "snapshot": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Node"
+          },
+          "uniqueItems": true
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Edge"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "ProofObligation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "proposition",
+        "subjects",
+        "mandatory",
+        "mechanism",
+        "model",
+        "assumptions"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._:-]*$"
+        },
+        "proposition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subjects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._:-]*$"
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "mandatory": {
+          "const": true
+        },
+        "mechanism": {
+          "enum": [
+            "schema-and-effects/1",
+            "owned-template/1",
+            "node-test/1",
+            "browser-test/1"
+          ]
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "EvidenceRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "obligation",
+        "status",
+        "mechanism",
+        "checkerVersion",
+        "inputHash",
+        "conditions",
+        "assumptions",
+        "evidenceHash"
+      ],
+      "properties": {
+        "obligation": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._:-]*$"
+        },
+        "status": {
+          "enum": [
+            "PROVEN",
+            "VERIFIED_BY_STATIC_ANALYSIS",
+            "VERIFIED_BY_TEST",
+            "ASSUMPTION",
+            "UNVERIFIED",
+            "FAILED"
+          ]
+        },
+        "mechanism": {
+          "type": "string",
+          "minLength": 1
+        },
+        "checkerVersion": {
+          "const": "0.1.0"
+        },
+        "inputHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "evidenceHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "BindingPlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "icc",
+        "bindings",
+        "grants"
+      ],
+      "properties": {
+        "icc": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "bindings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CapabilityBinding"
+          },
+          "uniqueItems": true
+        },
+        "grants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RuntimeGrant"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "BuildGraph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "actions"
+      ],
+      "properties": {
+        "version": {
+          "const": "1"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "operation",
+              "inputs",
+              "dependencies",
+              "outputs",
+              "key"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9._:-]*$"
+              },
+              "operation": {
+                "enum": [
+                  "emit",
+                  "node-test",
+                  "browser-test",
+                  "verify"
+                ]
+              },
+              "inputs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9._:-]*$"
+                },
+                "uniqueItems": true
+              },
+              "dependencies": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9._:-]*$"
+                },
+                "uniqueItems": true
+              },
+              "outputs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "key": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "ArtifactRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "hash",
+        "action",
+        "origins"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "action": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._:-]*$"
+        },
+        "origins": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._:-]*$"
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        }
+      }
+    },
+    "ArtifactManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "icc",
+        "files"
+      ],
+      "properties": {
+        "version": {
+          "const": "1"
+        },
+        "icc": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRecord"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "ProvenanceManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "icc",
+        "snapshot",
+        "shg",
+        "compiler",
+        "registry",
+        "schema",
+        "toolchain",
+        "artifacts",
+        "approval"
+      ],
+      "properties": {
+        "version": {
+          "const": "1"
+        },
+        "icc": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "snapshot": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "shg": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "compiler": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "registry": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "schema": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "toolchain": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "artifacts": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "approval": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "SemanticDiff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to",
+        "added",
+        "removed",
+        "changed",
+        "affected"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "added": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._:-]*$"
+          },
+          "uniqueItems": true
+        },
+        "removed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._:-]*$"
+          },
+          "uniqueItems": true
+        },
+        "changed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._:-]*$"
+          },
+          "uniqueItems": true
+        },
+        "affected": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._:-]*$"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "PatchProposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "base",
+        "next",
+        "parent",
+        "allowedChanges",
+        "observation"
+      ],
+      "properties": {
+        "base": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "next": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "parent": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "allowedChanges": {
+          "const": "storage-lifetime-only"
+        },
+        "observation": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "ReleaseDisposition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "icc",
+        "status",
+        "production",
+        "reasons",
+        "evidence"
+      ],
+      "properties": {
+        "icc": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "status": {
+          "enum": [
+            "RESEARCH_READY",
+            "REJECTED"
+          ]
+        },
+        "production": {
+          "const": false
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvidenceRecord"
+          },
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "authority": "fixture.research",
+  "scope": "research-build",
+  "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAUIHnQKF9Oswp222vB+4N6plygB4aaW2T8RyZzKQF5lQ=\n-----END PUBLIC KEY-----\n"
+}

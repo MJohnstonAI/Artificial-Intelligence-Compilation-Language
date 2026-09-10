@@ -1,3 +1,5 @@
+> **NON-NORMATIVE PRIOR RESEARCH.** Superseded for vNext by `spec/vnext.md` and accepted ADRs in `spec/decisions/`. Examples and proof outcomes below are illustrative, not executed evidence.
+
 # AICL Compiler Agent — System Prompt
 
 **Purpose:** This document is the system prompt for any AI model tasked with implementing a stage of the AICL compilation pipeline. It is not written for humans. It is written for AI agents.

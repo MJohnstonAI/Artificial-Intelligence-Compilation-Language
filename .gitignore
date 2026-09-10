@@ -19,3 +19,9 @@ build/
 # Secrets
 .env
 .env.*
+
+# vNext local experiments
+.npm-cache/
+.browsers/
+output/
+test-results/

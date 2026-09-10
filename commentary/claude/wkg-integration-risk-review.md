@@ -1,3 +1,5 @@
+> **NON-NORMATIVE PRIOR RESEARCH.** Superseded for vNext by `spec/vnext.md` and accepted ADRs in `spec/decisions/`. Examples and proof outcomes below are illustrative, not executed evidence.
+
 # Claude Review — Gemini WKG Work: Kernel-Integration Risk Assessment
 
 **Reviewer:** Claude (Anthropic)  

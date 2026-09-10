@@ -1,3 +1,5 @@
+> **NON-NORMATIVE PRIOR RESEARCH.** Superseded for vNext by `spec/vnext.md` and accepted ADRs in `spec/decisions/`. Examples and proof outcomes below are illustrative, not executed evidence.
+
 # AICL Consortium Decision History, Meeting Notes, and Technical Contribution Record
 **Document Type:** Historical record / decision support / technical meeting notes  
 **Project:** AICL — Artificial Intelligence Compilation Language  

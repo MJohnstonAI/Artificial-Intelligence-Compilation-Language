@@ -1,0 +1,27 @@
+{
+  "profile": "aicl.offline-todo/1",
+  "id": "app.todo",
+  "revision": 2,
+  "parent": "6493e3ea279c2a840d870d36c0086f1b52cdd1b13bf5864dc17eac5bd13ef9f0",
+  "snapshot": "25747b8ef9e884fd2c2047f399812590a080062de5c06c0d35d412a45c10df64",
+  "target": "web.offline",
+  "requirements": [
+    {
+      "id": "req.todos",
+      "goal": "goal.todos",
+      "capability": "todo.manage",
+      "acceptance": "create-toggle-delete"
+    },
+    {
+      "id": "req.storage",
+      "goal": "goal.restored",
+      "capability": "storage.session",
+      "acceptance": "restore-on-reload"
+    }
+  ],
+  "policies": {
+    "network": "deny",
+    "secrets": "deny",
+    "storage": "session"
+  }
+}

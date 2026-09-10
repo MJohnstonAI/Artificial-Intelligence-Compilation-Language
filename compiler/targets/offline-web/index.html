@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'none'; font-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>AICL · Offline tasks</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <p class="eyebrow">AICL REFERENCE APPLICATION</p>
+    <h1>A little more done.</h1>
+    <p class="intro">Your tasks, on this device. No account or connection needed.</p>
+    <form id="add-form">
+      <label for="todo-title">What needs doing?</label>
+      <div class="entry"><input id="todo-title" maxlength="200" required autocomplete="off" placeholder="Add a task"><button>Add</button></div>
+    </form>
+    <ul id="todos" aria-label="Tasks"></ul>
+    <p id="status" role="status" aria-live="polite"></p>
+  </main>
+  <script type="module" src="ui.mjs"></script>
+</body>
+</html>
