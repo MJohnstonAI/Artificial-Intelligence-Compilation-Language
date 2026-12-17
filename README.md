@@ -4,26 +4,45 @@ AICL is an open research project for an AI-native semantic programming language 
 
 This repository is the public research workspace for AICL. It is intended to read as a serious programming-language project rather than a generic framework, prompt library, or manifesto-only repo.
 
-**Status:** Draft research specification. Reference compiler not yet implemented.
+**Status:** Research prototype with a working reference compiler. Two profiles:
+
+| Profile | Status | What it is |
+| --- | --- | --- |
+| `aicl.offline-todo/1` | ACCEPTED (ADR-001..008), [normative spec](spec/vnext.md) | Trust-boundary slice: signed contract → SHG → offline web app with evidence, provenance and release gate |
+| `aicl.contract/2` | **PROPOSED** ([ADR-009](spec/decisions/ADR-009.md)), [language spec](spec/vnext-contract-2.md) | A typed contract language: entities, state, operations with preconditions, invariants, information-flow labels; bounded model checking with counterexamples; code generation checked by translation validation. Releases are capped at `EXPERIMENTAL` until the maintainer accepts ADR-009 |
+
+No production readiness is claimed. Results are executed evidence under recorded conditions, not proofs.
+
+## Quick Start
+
+Requires Node 24 (locked: 24.14.1).
+
+```text
+npm ci
+npm run setup        # installs the pinned Chromium into ./.browsers (browser checks are mandatory evidence)
+npm test             # unit, conformance, spec-drift and end-to-end browser tests
+npm run benchmark    # both profiles + standalone-agent baseline; writes output/benchmark/report.json
+
+# Write or edit a contract, then let the checker find every problem at once (no approval needed):
+npm run aicl -- contract check examples/contracts/service-desk/r1.icc.json
+# Build an approved contract into a verified offline web app (opens as output/<id>/index.html via any static server):
+npm run aicl -- contract build examples/contracts/todo/r1.icc.json
+```
+
+The profile-2 workflow is the AICL thesis in miniature: an agent drafts a contract, `contract check` returns typed diagnostics with JSON-pointer paths and shortest counterexample traces, the agent repairs it, an owner signs an approval envelope, and the compiler emits code whose behaviour is checked against an independent reference interpreter and a real browser. See [`examples/contracts/`](examples/contracts/).
 
 ## Current Status
 
-AICL is currently a draft research specification, not a working compiler.
+What exists and runs (`compiler/`, `tests/`, `tools/benchmark.mjs`):
 
-The repository contains:
+- canonical identity (RFC 8785) separate from Ed25519 approval envelopes, revision lineage and a sealed WKG snapshot
+- grounding, typing, effect, retention and information-flow checks that report every diagnostic in one pass
+- a symbolic semantic hypergraph (SHG) with explain, impact and semantic diff
+- bounded model checking (symmetry-reduced reachability plus bounded inductiveness) with shortest counterexamples
+- a code generator for a static, network-free web target; translation validation of generated code; Chromium acceptance tests derived from the reference semantics
+- evidence records, a fail-closed release gate, artifact manifests, provenance, tamper detection and byte-identical incremental vs clean rebuilds
 
-- Kernel v0.1.1 contract specifications
-- WKG grounding documents
-- SHG, HAIG, PACT, and materializer contracts
-- research tracks for future extensions
-- evaluation prompts and issue templates for structured AI-model review
-- early examples and schemas
-
-The next implementation target is a minimal reference pipeline:
-
-```text
-Brief → ICC → WKG grounding → SHG validation → proof obligation classification → materializer stub
-```
+What remains research ([`docs/research/`](docs/research/)): surface syntax, multi-target materialisation, HAIG/PACT runtimes, tensor encodings, autonomous repair. The Todo and service-desk examples are compiler experiments, not the product definition; the enterprise service-resolution scenario remains the long-term demonstration.
 
 ## Project Identity
 
@@ -42,24 +61,22 @@ AICL treats software construction as a semantic compilation problem. Its layered
 
 ## Canonical Documents
 
-Start with these documents, in roughly this order:
+Normative order (see [`AGENTS.md`](AGENTS.md)): accepted ADRs > versioned specification > closed schemas > conformance tests > examples > research.
 
-1. [`WHY_AICL.md`](WHY_AICL.md) - project motivation and problem framing
-2. [`MANIFESTO.md`](MANIFESTO.md) - public philosophical framing
-3. [`ABOUT_THE_ORIGINATOR.md`](ABOUT_THE_ORIGINATOR.md) - origin and attribution context
-4. [`AI_CONTRIBUTOR_GUIDE.md`](AI_CONTRIBUTOR_GUIDE.md) - contributor orientation for AI systems
-5. [`AGENTS.md`](AGENTS.md) - operating memory and contribution guardrails
-6. [`SKILLS.md`](SKILLS.md) - capability, skill, and workflow semantics
-7. [`spec/programming-reference-manual.md`](spec/programming-reference-manual.md) - strongest current technical baseline
-8. [`spec/unified-spec-v1.0-draft.md`](spec/unified-spec-v1.0-draft.md) - synthesis target for convergence
-9. [`spec/working-draft.md`](spec/working-draft.md) - collaborative design layer
-10. [`spec/architecture/AICL_Architecture_Snapshot_v1.md`](spec/architecture/AICL_Architecture_Snapshot_v1.md) - concise architecture overview
-11. [`spec/History/AICL_Consortium_Decision_History.md`](spec/History/AICL_Consortium_Decision_History.md) - project decision history and lineage
-12. [`commentary/claude/latest-review.md`](commentary/claude/latest-review.md) - authoritative review commentary
+1. [`AGENTS.md`](AGENTS.md) and [`AI_CONTRIBUTOR_GUIDE.md`](AI_CONTRIBUTOR_GUIDE.md) - contribution guardrails
+2. [`spec/decisions/`](spec/decisions/) - accepted ADR-001..008; proposed ADR-009
+3. [`spec/vnext.md`](spec/vnext.md) - normative specification of profile `aicl.offline-todo/1`
+4. [`spec/vnext-contract-2.md`](spec/vnext-contract-2.md) - proposed language specification of profile `aicl.contract/2`
+5. [`spec/schemas/vnext/`](spec/schemas/vnext/) - closed JSON schemas, generated from `tools/schema-source*.mjs`
+6. [`docs/MIGRATION_VNEXT.md`](docs/MIGRATION_VNEXT.md) - disposition of earlier material
 
-## Kernel Specification
+Background and identity: [`WHY_AICL.md`](WHY_AICL.md), [`MANIFESTO.md`](MANIFESTO.md), [`ABOUT_THE_ORIGINATOR.md`](ABOUT_THE_ORIGINATOR.md), [`SKILLS.md`](SKILLS.md).
 
-The formal AICL kernel specification lives in:
+Non-normative research and history (retained, visibly marked, never executable instructions): [`spec/programming-reference-manual.md`](spec/programming-reference-manual.md), [`spec/unified-spec-v1.0-draft.md`](spec/unified-spec-v1.0-draft.md), [`spec/working-draft.md`](spec/working-draft.md), [`spec/architecture/`](spec/architecture/), [`spec/History/AICL_Consortium_Decision_History.md`](spec/History/AICL_Consortium_Decision_History.md), [`commentary/`](commentary/), [`docs/kernel/`](docs/kernel/).
+
+## Kernel Specification (prior research)
+
+Superseded for vNext by the documents above; retained as design history. The earlier kernel specification lives in:
 
 * [`docs/kernel/`](docs/kernel/)
 
@@ -103,6 +120,9 @@ Evaluation outputs are reviewer evidence, not canonical kernel law.
 
 ## What You Can Do Today
 
+- Write an `aicl.contract/2` contract and run `npm run aicl -- contract check` on it; try to make the checker accept a wrong program
+- Run `npm run benchmark` and challenge its numbers or its baseline comparison
+- Review ADR-009 and the proposed language specification
 - Review Kernel v0.1.1 in [`docs/kernel/`](docs/kernel/)
 - Run your AI model against [`docs/evaluation/MODEL_REVIEW_PROMPT.md`](docs/evaluation/MODEL_REVIEW_PROMPT.md)
 - Submit structured findings using the AI model evaluation issue template
@@ -147,6 +167,13 @@ The public emphasis should remain on policy-aware, multimodal, cross-platform, a
 |-- CITATION.cff
 |-- LICENSE
 |-- LICENSE-docs
+|-- compiler/            reference compiler (profile 1 at top level, profile 2 in contract/), reviewed target templates
+|-- tests/               unit, conformance, spec-drift and end-to-end browser tests
+|-- examples/
+|   |-- contracts/       aicl.contract/2 programs (todo, service desk) with snapshots and research approvals
+|   `-- todo/            aicl.offline-todo/1 contracts
+|-- benchmarks/baseline/ standalone coding-agent comparison artefacts
+|-- registry/            closed offline capability registry (profile 1)
 |-- docs/
 |   |-- PUBLIC_REVIEW_GUIDE.md
 |   |-- kernel/

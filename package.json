@@ -5,6 +5,7 @@
   "type": "module",
   "engines": { "node": "24.14.1" },
   "scripts": {
+    "setup": "node tools/setup-browsers.mjs",
     "test": "node --test tests/*.test.mjs",
     "benchmark": "node tools/benchmark.mjs",
     "aicl": "node compiler/cli.mjs"

@@ -1,0 +1,11 @@
+{
+  "algorithm": "Ed25519",
+  "authority": "fixture.research",
+  "scope": "research-build",
+  "icc": "7f9b75bd956ec3de93a68e86f37e016fd3aa85722538dcc6aeb0bc8db570d274",
+  "revision": 1,
+  "parent": null,
+  "notBefore": 1788998400,
+  "expires": 2104531200,
+  "signature": "r/QW7XLS+sP315U8LG0aR1o1+VevXslYwTn7uvtdEuTeC4L9vSmEc/Ol+M12PtkGxuTCJAvDOENOzZpjt+bzBw=="
+}

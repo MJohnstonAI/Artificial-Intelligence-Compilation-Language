@@ -1,0 +1,256 @@
+{
+  "profile": "aicl.contract/2",
+  "id": "app.todo",
+  "title": "Tasks",
+  "revision": 1,
+  "parent": null,
+  "snapshot": "72a83bb136a1d49c91984486b219afdf8cfabad6e58912b033712d91bcf85bb7",
+  "target": "web.offline",
+  "entities": [
+    {
+      "name": "task",
+      "anchor": "entity.task",
+      "label": "Task",
+      "fields": [
+        {
+          "name": "text",
+          "label": "Task",
+          "type": {
+            "kind": "text",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "classification": "personal"
+        },
+        {
+          "name": "done",
+          "label": "Done",
+          "type": {
+            "kind": "bool"
+          },
+          "classification": "personal"
+        }
+      ]
+    }
+  ],
+  "state": [
+    {
+      "name": "tasks",
+      "anchor": "state.tasks",
+      "label": "Tasks",
+      "entity": "task",
+      "maxItems": 1000,
+      "lifetime": "persistent"
+    }
+  ],
+  "operations": [
+    {
+      "name": "add",
+      "anchor": "capability.task.add",
+      "label": "Add",
+      "row": null,
+      "params": [
+        {
+          "name": "text",
+          "label": "What needs doing?",
+          "type": {
+            "kind": "text",
+            "minLength": 0,
+            "maxLength": 200
+          },
+          "classification": "personal"
+        }
+      ],
+      "requires": {
+        "ge": [
+          {
+            "len": {
+              "trim": {
+                "param": "text"
+              }
+            }
+          },
+          {
+            "lit": 1
+          }
+        ]
+      },
+      "effect": {
+        "kind": "insert",
+        "into": "tasks",
+        "assign": [
+          {
+            "field": "text",
+            "value": {
+              "trim": {
+                "param": "text"
+              }
+            }
+          },
+          {
+            "field": "done",
+            "value": {
+              "lit": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "toggle",
+      "anchor": "capability.task.toggle",
+      "label": "Toggle",
+      "row": "tasks",
+      "params": [],
+      "requires": {
+        "lit": true
+      },
+      "effect": {
+        "kind": "update",
+        "assign": [
+          {
+            "field": "done",
+            "value": {
+              "not": {
+                "get": [
+                  "item",
+                  "done"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "remove",
+      "anchor": "capability.task.remove",
+      "label": "Delete",
+      "row": "tasks",
+      "params": [],
+      "requires": {
+        "lit": true
+      },
+      "effect": {
+        "kind": "remove"
+      }
+    },
+    {
+      "name": "clearDone",
+      "anchor": "capability.task.clear-done",
+      "label": "Clear completed",
+      "row": null,
+      "params": [],
+      "requires": {
+        "any": {
+          "in": "tasks",
+          "as": "t",
+          "holds": {
+            "get": [
+              "t",
+              "done"
+            ]
+          }
+        }
+      },
+      "effect": {
+        "kind": "removeWhere",
+        "from": "tasks",
+        "as": "t",
+        "where": {
+          "get": [
+            "t",
+            "done"
+          ]
+        }
+      }
+    }
+  ],
+  "invariants": [
+    {
+      "id": "inv.text-not-blank",
+      "label": "Every stored task has visible text",
+      "holds": {
+        "all": {
+          "in": "tasks",
+          "as": "t",
+          "holds": {
+            "ge": [
+              {
+                "len": {
+                  "trim": {
+                    "get": [
+                      "t",
+                      "text"
+                    ]
+                  }
+                }
+              },
+              {
+                "lit": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "inv.text-trimmed",
+      "label": "Stored task text has no surrounding whitespace",
+      "holds": {
+        "all": {
+          "in": "tasks",
+          "as": "t",
+          "holds": {
+            "eq": [
+              {
+                "get": [
+                  "t",
+                  "text"
+                ]
+              },
+              {
+                "trim": {
+                  "get": [
+                    "t",
+                    "text"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "id": "req.manage",
+      "goal": "goal.tasks",
+      "label": "Create, toggle, delete and clear completed tasks",
+      "covers": [
+        "add",
+        "toggle",
+        "remove",
+        "clearDone"
+      ]
+    },
+    {
+      "id": "req.restore",
+      "goal": "goal.restored",
+      "label": "Restore tasks after reload",
+      "covers": [
+        "tasks"
+      ]
+    }
+  ],
+  "policies": {
+    "network": "deny",
+    "secrets": "deny",
+    "retention": {
+      "public": "persistent",
+      "personal": "persistent",
+      "sensitive": "none"
+    }
+  }
+}

@@ -10,7 +10,7 @@ import { browserCheck } from './browser-check.mjs';
 const root=fileURLToPath(ROOT);
 export const SOURCE=[...STATIC,'storage.mjs','storage.test.mjs','package.json'];
 const json=x=>JSON.stringify(x,null,2)+'\n';
-function walk(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>{const p=path.join(dir,e.name);check(!fs.lstatSync(p).isSymbolicLink(),'SYMLINK',p);return e.isDirectory()?walk(p):[p];});}
+export function walk(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>{const p=path.join(dir,e.name);check(!fs.lstatSync(p).isSymbolicLink(),'SYMLINK',p);return e.isDirectory()?walk(p):[p];});}
 export function safeOutput(dir){
   const absolute=path.resolve(dir),base=path.join(root,'output');
   check(absolute.startsWith(base+path.sep),'PATH_ESCAPE','output must be beneath repository output/');
@@ -22,12 +22,17 @@ export function validateBuildGraph(graph){validate('BuildGraph',graph);unique(gr
  const visit=id=>{check(map.has(id),'DANGLING',id);check(!active.has(id),'BUILD_CYCLE',id);if(done.has(id))return;active.add(id);for(const d of map.get(id).dependencies)visit(d);active.delete(id);done.add(id);};
  for(const a of graph.actions){for(const p of a.outputs){safeFile('',p);check(!outputs.has(p),'OWNERSHIP',p);outputs.add(p);}visit(a.id);}return true;
 }
+// Identity of everything besides the contract that can change emitted bytes: all compiler code, Node, platform, locked dependencies.
+export function toolchainIdentity(){
+ const toolchain={node:process.version,platform:process.platform,arch:process.arch,dependencies:read('package-lock.json')};
+ const compilerFiles=walk(path.join(root,'compiler')).sort().map(p=>({path:path.relative(root,p).replaceAll('\\','/'),hash:bytesHash(fs.readFileSync(p))}));
+ return {toolchain,compiler:digest(compilerFiles)};
+}
 export function compile(icc,snapshot,envelope,trust,parent=null){
  verifyApproval(icc,snapshot,envelope,trust,undefined,parent);
  const registry=read('registry/offline.json'),plan=resolve(icc,snapshot,registry),graph=makeGraph(icc,snapshot,plan);
- const toolchain={node:process.version,platform:process.platform,arch:process.arch,dependencies:read('package-lock.json')};
- const compilerFiles=walk(path.join(root,'compiler')).sort().map(p=>({path:path.relative(root,p).replaceAll('\\','/'),hash:bytesHash(fs.readFileSync(p))}));
- const inputs={compiler:digest(compilerFiles),registry:digest(registry),schema:digest(read('spec/schemas/vnext/profile.schema.json')),toolchain:digest(toolchain)};
+ const {toolchain,compiler}=toolchainIdentity();
+ const inputs={compiler,registry:digest(registry),schema:digest(read('spec/schemas/vnext/profile.schema.json')),toolchain:digest(toolchain)};
  const buildGraph={version:'1',actions:SOURCE.map(name=>({id:`emit.${name}`,operation:'emit',inputs:[name.startsWith('storage.')?`binding.storage.${icc.policies.storage}`:'binding.todo.manage'],dependencies:[],outputs:[name],key:digest({name,inputs,mode:name.startsWith('storage.')?icc.policies.storage:null})}))};
  buildGraph.actions.push({id:'check.node',operation:'node-test',inputs:['test.behavior','test.storage'],dependencies:SOURCE.map(p=>`emit.${p}`),outputs:[],key:digest({inputs,icc:digest(icc),kind:'node'})},{id:'check.browser',operation:'browser-test',inputs:['test.behavior','test.storage'],dependencies:SOURCE.map(p=>`emit.${p}`),outputs:[],key:digest({inputs,icc:digest(icc),kind:'browser'})});
  validateBuildGraph(buildGraph);
@@ -75,10 +80,12 @@ export async function build({icc,snapshot,envelope,trust,parent=null,out,patch=n
   const sourceHash=digest(Object.entries(files).map(([path,text])=>({path,hash:bytesHash(text)})));
   for(const [name,text] of Object.entries(files))fs.writeFileSync(safeFile(stage,name),text);
   const unit=spawnSync(process.execPath,['--permission',`--allow-fs-read=${stage}`,'--input-type=module','--eval',"await import('./model.test.mjs'); await import('./storage.test.mjs');"],{encoding:'utf8',timeout:30000,cwd:stage,env:{SystemRoot:process.env.SystemRoot,PATH:process.env.PATH}});
-  check(unit.status===0,'UNIT_TEST',`${unit.stdout}\n${unit.stderr}`);
+  // Evidence records what was measured, not what was expected: count executed and failed cases.
+  const passed=Number((unit.stdout.match(/(?:ℹ|#) pass (\d+)/)??[])[1]??NaN),failed=Number((unit.stdout.match(/(?:ℹ|#) fail (\d+)/)??[])[1]??NaN);
+  check(unit.status===0&&failed===0&&passed>0,'UNIT_TEST',`${unit.stdout}\n${unit.stderr}`);
   const ui=await browserCheck(stage,icc.policies.storage);
   const inputHash=digest({icc:digest(icc),...compiled.inputs,sourceHash});
-  const conditions={semantic:['Ajv 2020-12; finite nominal/effect policy checker'],source:['Exact equality with reviewed template lowering; no arbitrary source admitted'],unit:['Node permission mode, read-only staging; 3 generated node:test cases executed'],browser:[`Chromium ${ui.browser}; ${ui.checks.join(', ')}; loopback static server; fresh isolated browser contexts`]};
+  const conditions={semantic:['Ajv 2020-12; finite nominal/effect policy checker'],source:['Exact equality with reviewed template lowering; no arbitrary source admitted'],unit:[`Node permission mode, read-only staging; ${passed} generated node:test cases passed`],browser:[`Chromium ${ui.browser}; ${ui.checks.join(', ')}; loopback static server; fresh isolated browser contexts`]};
   const evidence=compiled.obligations.map(o=>{const type=o.id.split('.')[1];return validate('EvidenceRecord',{obligation:o.id,status:['unit','browser'].includes(type)?'VERIFIED_BY_TEST':'VERIFIED_BY_STATIC_ANALYSIS',mechanism:o.mechanism,checkerVersion:'0.1.0',inputHash,conditions:conditions[type],assumptions:o.assumptions,evidenceHash:digest({obligation:o.id,inputHash,conditions:conditions[type],result:'passed'})});});
   const release=releaseGate(icc,compiled.obligations,evidence,inputHash);check(release.status==='RESEARCH_READY','RELEASE',release.reasons.join());
   const metadata={'icc.json':icc,'snapshot.json':snapshot,'approval.json':envelope,'parent.json':parent,'shg.json':compiled.graph,'binding-plan.json':compiled.plan,'obligations.json':compiled.obligations,'evidence.json':evidence,'build-graph.json':compiled.buildGraph,'toolchain-lock.json':compiled.toolchain,'policy-report.json':{scope:'finite declared effect model + browser CSP check',network:'deny',storage:icc.policies.storage,evidence:evidence.filter(e=>e.obligation==='proof.semantic'||e.obligation==='proof.browser')},'security-report.json':{production:false,arbitraryCodeAccepted:false,secretRefs:[],limitations:['No general source-level noninterference proof','Compiler host is not a hermetic OS sandbox','Fixture authority is public and research-only'],evidence:evidence.filter(e=>e.obligation==='proof.source')}};

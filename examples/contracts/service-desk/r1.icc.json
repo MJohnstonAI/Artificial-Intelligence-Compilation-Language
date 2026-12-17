@@ -1,0 +1,798 @@
+{
+  "profile": "aicl.contract/2",
+  "id": "app.service-desk",
+  "title": "Service desk",
+  "revision": 1,
+  "parent": null,
+  "snapshot": "8c88d26c8b05b519b70a80bfe0a5f0b2c8afa230ae911a02684da6ade827ba5c",
+  "target": "web.offline",
+  "entities": [
+    {
+      "name": "request",
+      "anchor": "entity.service-request",
+      "label": "Request",
+      "fields": [
+        {
+          "name": "title",
+          "label": "Title",
+          "type": {
+            "kind": "text",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "classification": "public"
+        },
+        {
+          "name": "priority",
+          "label": "Priority",
+          "type": {
+            "kind": "enum",
+            "values": [
+              "low",
+              "normal",
+              "urgent"
+            ]
+          },
+          "classification": "public"
+        },
+        {
+          "name": "status",
+          "label": "Status",
+          "type": {
+            "kind": "enum",
+            "values": [
+              "open",
+              "active",
+              "resolved"
+            ]
+          },
+          "classification": "public"
+        },
+        {
+          "name": "note",
+          "label": "Resolution",
+          "type": {
+            "kind": "text",
+            "minLength": 0,
+            "maxLength": 500
+          },
+          "classification": "public"
+        },
+        {
+          "name": "contact",
+          "label": "Contact",
+          "type": {
+            "kind": "text",
+            "minLength": 0,
+            "maxLength": 120
+          },
+          "classification": "personal"
+        }
+      ]
+    }
+  ],
+  "state": [
+    {
+      "name": "requests",
+      "anchor": "state.requests",
+      "label": "Requests",
+      "entity": "request",
+      "maxItems": 200,
+      "lifetime": "session"
+    }
+  ],
+  "operations": [
+    {
+      "name": "open",
+      "anchor": "capability.request.open",
+      "label": "Log request",
+      "row": null,
+      "params": [
+        {
+          "name": "title",
+          "label": "Title",
+          "type": {
+            "kind": "text",
+            "minLength": 0,
+            "maxLength": 120
+          },
+          "classification": "public"
+        },
+        {
+          "name": "priority",
+          "label": "Priority",
+          "type": {
+            "kind": "enum",
+            "values": [
+              "low",
+              "normal",
+              "urgent"
+            ]
+          },
+          "classification": "public"
+        },
+        {
+          "name": "contact",
+          "label": "Contact (optional)",
+          "type": {
+            "kind": "text",
+            "minLength": 0,
+            "maxLength": 120
+          },
+          "classification": "personal"
+        }
+      ],
+      "requires": {
+        "and": [
+          {
+            "ge": [
+              {
+                "len": {
+                  "trim": {
+                    "param": "title"
+                  }
+                }
+              },
+              {
+                "lit": 1
+              }
+            ]
+          },
+          {
+            "or": [
+              {
+                "ne": [
+                  {
+                    "param": "priority"
+                  },
+                  {
+                    "lit": "urgent"
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  {
+                    "count": {
+                      "in": "requests",
+                      "as": "r",
+                      "where": {
+                        "and": [
+                          {
+                            "eq": [
+                              {
+                                "get": [
+                                  "r",
+                                  "priority"
+                                ]
+                              },
+                              {
+                                "lit": "urgent"
+                              }
+                            ]
+                          },
+                          {
+                            "ne": [
+                              {
+                                "get": [
+                                  "r",
+                                  "status"
+                                ]
+                              },
+                              {
+                                "lit": "resolved"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "lit": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "effect": {
+        "kind": "insert",
+        "into": "requests",
+        "assign": [
+          {
+            "field": "title",
+            "value": {
+              "trim": {
+                "param": "title"
+              }
+            }
+          },
+          {
+            "field": "priority",
+            "value": {
+              "param": "priority"
+            }
+          },
+          {
+            "field": "status",
+            "value": {
+              "lit": "open"
+            }
+          },
+          {
+            "field": "note",
+            "value": {
+              "lit": ""
+            }
+          },
+          {
+            "field": "contact",
+            "value": {
+              "trim": {
+                "param": "contact"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "start",
+      "anchor": "capability.request.start",
+      "label": "Start",
+      "row": "requests",
+      "params": [],
+      "requires": {
+        "eq": [
+          {
+            "get": [
+              "item",
+              "status"
+            ]
+          },
+          {
+            "lit": "open"
+          }
+        ]
+      },
+      "effect": {
+        "kind": "update",
+        "assign": [
+          {
+            "field": "status",
+            "value": {
+              "lit": "active"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "resolve",
+      "anchor": "capability.request.resolve",
+      "label": "Resolve",
+      "row": "requests",
+      "params": [
+        {
+          "name": "note",
+          "label": "Resolution",
+          "type": {
+            "kind": "text",
+            "minLength": 0,
+            "maxLength": 500
+          },
+          "classification": "public"
+        }
+      ],
+      "requires": {
+        "and": [
+          {
+            "eq": [
+              {
+                "get": [
+                  "item",
+                  "status"
+                ]
+              },
+              {
+                "lit": "active"
+              }
+            ]
+          },
+          {
+            "ge": [
+              {
+                "len": {
+                  "trim": {
+                    "param": "note"
+                  }
+                }
+              },
+              {
+                "lit": 1
+              }
+            ]
+          }
+        ]
+      },
+      "effect": {
+        "kind": "update",
+        "assign": [
+          {
+            "field": "status",
+            "value": {
+              "lit": "resolved"
+            }
+          },
+          {
+            "field": "note",
+            "value": {
+              "trim": {
+                "param": "note"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "reopen",
+      "anchor": "capability.request.reopen",
+      "label": "Reopen",
+      "row": "requests",
+      "params": [],
+      "requires": {
+        "and": [
+          {
+            "eq": [
+              {
+                "get": [
+                  "item",
+                  "status"
+                ]
+              },
+              {
+                "lit": "resolved"
+              }
+            ]
+          },
+          {
+            "or": [
+              {
+                "ne": [
+                  {
+                    "get": [
+                      "item",
+                      "priority"
+                    ]
+                  },
+                  {
+                    "lit": "urgent"
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  {
+                    "count": {
+                      "in": "requests",
+                      "as": "r",
+                      "where": {
+                        "and": [
+                          {
+                            "eq": [
+                              {
+                                "get": [
+                                  "r",
+                                  "priority"
+                                ]
+                              },
+                              {
+                                "lit": "urgent"
+                              }
+                            ]
+                          },
+                          {
+                            "ne": [
+                              {
+                                "get": [
+                                  "r",
+                                  "status"
+                                ]
+                              },
+                              {
+                                "lit": "resolved"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "lit": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "effect": {
+        "kind": "update",
+        "assign": [
+          {
+            "field": "status",
+            "value": {
+              "lit": "active"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "escalate",
+      "anchor": "capability.request.escalate",
+      "label": "Escalate",
+      "row": "requests",
+      "params": [],
+      "requires": {
+        "and": [
+          {
+            "ne": [
+              {
+                "get": [
+                  "item",
+                  "priority"
+                ]
+              },
+              {
+                "lit": "urgent"
+              }
+            ]
+          },
+          {
+            "ne": [
+              {
+                "get": [
+                  "item",
+                  "status"
+                ]
+              },
+              {
+                "lit": "resolved"
+              }
+            ]
+          },
+          {
+            "eq": [
+              {
+                "count": {
+                  "in": "requests",
+                  "as": "r",
+                  "where": {
+                    "and": [
+                      {
+                        "eq": [
+                          {
+                            "get": [
+                              "r",
+                              "priority"
+                            ]
+                          },
+                          {
+                            "lit": "urgent"
+                          }
+                        ]
+                      },
+                      {
+                        "ne": [
+                          {
+                            "get": [
+                              "r",
+                              "status"
+                            ]
+                          },
+                          {
+                            "lit": "resolved"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "lit": 0
+              }
+            ]
+          }
+        ]
+      },
+      "effect": {
+        "kind": "update",
+        "assign": [
+          {
+            "field": "priority",
+            "value": {
+              "lit": "urgent"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "archive",
+      "anchor": "capability.request.archive",
+      "label": "Archive resolved",
+      "row": null,
+      "params": [],
+      "requires": {
+        "any": {
+          "in": "requests",
+          "as": "r",
+          "holds": {
+            "eq": [
+              {
+                "get": [
+                  "r",
+                  "status"
+                ]
+              },
+              {
+                "lit": "resolved"
+              }
+            ]
+          }
+        }
+      },
+      "effect": {
+        "kind": "removeWhere",
+        "from": "requests",
+        "as": "r",
+        "where": {
+          "eq": [
+            {
+              "get": [
+                "r",
+                "status"
+              ]
+            },
+            {
+              "lit": "resolved"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "invariants": [
+    {
+      "id": "inv.resolution-recorded",
+      "label": "Every resolved request records a non-blank resolution",
+      "holds": {
+        "all": {
+          "in": "requests",
+          "as": "r",
+          "holds": {
+            "implies": [
+              {
+                "eq": [
+                  {
+                    "get": [
+                      "r",
+                      "status"
+                    ]
+                  },
+                  {
+                    "lit": "resolved"
+                  }
+                ]
+              },
+              {
+                "ge": [
+                  {
+                    "len": {
+                      "trim": {
+                        "get": [
+                          "r",
+                          "note"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "lit": 1
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "inv.single-urgent",
+      "label": "At most one urgent request is unresolved at a time (one on-call engineer)",
+      "holds": {
+        "le": [
+          {
+            "count": {
+              "in": "requests",
+              "as": "r",
+              "where": {
+                "and": [
+                  {
+                    "eq": [
+                      {
+                        "get": [
+                          "r",
+                          "priority"
+                        ]
+                      },
+                      {
+                        "lit": "urgent"
+                      }
+                    ]
+                  },
+                  {
+                    "ne": [
+                      {
+                        "get": [
+                          "r",
+                          "status"
+                        ]
+                      },
+                      {
+                        "lit": "resolved"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "lit": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "inv.title-not-blank",
+      "label": "Every request has a visible title",
+      "holds": {
+        "all": {
+          "in": "requests",
+          "as": "r",
+          "holds": {
+            "ge": [
+              {
+                "len": {
+                  "trim": {
+                    "get": [
+                      "r",
+                      "title"
+                    ]
+                  }
+                }
+              },
+              {
+                "lit": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "inv.text-trimmed",
+      "label": "Stored title, resolution and contact have no surrounding whitespace",
+      "holds": {
+        "all": {
+          "in": "requests",
+          "as": "r",
+          "holds": {
+            "and": [
+              {
+                "eq": [
+                  {
+                    "get": [
+                      "r",
+                      "title"
+                    ]
+                  },
+                  {
+                    "trim": {
+                      "get": [
+                        "r",
+                        "title"
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  {
+                    "get": [
+                      "r",
+                      "note"
+                    ]
+                  },
+                  {
+                    "trim": {
+                      "get": [
+                        "r",
+                        "note"
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  {
+                    "get": [
+                      "r",
+                      "contact"
+                    ]
+                  },
+                  {
+                    "trim": {
+                      "get": [
+                        "r",
+                        "contact"
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "id": "req.intake",
+      "goal": "goal.intake",
+      "label": "Log requests with priority and optional contact",
+      "covers": [
+        "open"
+      ]
+    },
+    {
+      "id": "req.workflow",
+      "goal": "goal.workflow",
+      "label": "Start, resolve, reopen, escalate and archive requests",
+      "covers": [
+        "start",
+        "resolve",
+        "reopen",
+        "escalate",
+        "archive"
+      ]
+    },
+    {
+      "id": "req.session-only",
+      "goal": "goal.private-session",
+      "label": "Keep requests only for the browser session",
+      "covers": [
+        "requests"
+      ]
+    }
+  ],
+  "policies": {
+    "network": "deny",
+    "secrets": "deny",
+    "retention": {
+      "public": "persistent",
+      "personal": "session",
+      "sensitive": "none"
+    }
+  }
+}

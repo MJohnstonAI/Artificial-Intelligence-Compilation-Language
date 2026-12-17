@@ -1,0 +1,14 @@
+{
+  "version": "1",
+  "anchors": [
+    { "id": "goal.tasks", "type": "Goal", "meaning": "A person can record tasks, mark them done or not done, and remove them" },
+    { "id": "goal.restored", "type": "Goal", "meaning": "Tasks are restored after reload within the permitted storage lifetime" },
+    { "id": "entity.task", "type": "Entity", "meaning": "User-entered task text and completion state" },
+    { "id": "state.tasks", "type": "State", "meaning": "Ordered task collection on this device" },
+    { "id": "capability.task.add", "type": "Capability", "meaning": "Record a new task" },
+    { "id": "capability.task.toggle", "type": "Capability", "meaning": "Flip a task between done and not done" },
+    { "id": "capability.task.remove", "type": "Capability", "meaning": "Delete one task" },
+    { "id": "capability.task.clear-done", "type": "Capability", "meaning": "Delete every completed task" },
+    { "id": "policy.offline", "type": "Policy", "meaning": "No application-initiated network connections; local static document loading only" }
+  ]
+}

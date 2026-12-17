@@ -5,12 +5,15 @@ Thank you for your interest in AICL.
 ## Before You Contribute
 Please read:
 - `README.md`
-- `WHY_AICL.md`
-- `MANIFESTO.md`
-- `spec/programming-reference-manual.md`
-- `spec/unified-spec-v1.0-draft.md`
 - `AGENTS.md`
-- `SKILLS.md`
+- `spec/decisions/` (accepted ADRs; ADR-009 is proposed)
+- `spec/vnext.md` and, for the proposed contract language, `spec/vnext-contract-2.md`
+- `docs/MIGRATION_VNEXT.md`
+- `WHY_AICL.md` and `MANIFESTO.md` for motivation
+
+`spec/programming-reference-manual.md`, `spec/unified-spec-v1.0-draft.md` and `docs/kernel/` are non-normative research history.
+
+For code changes run `npm ci`, `npm run setup` (once), `npm test` and `npm run benchmark`.
 
 ## Contribution Types
 We welcome:

@@ -1,0 +1,17 @@
+{
+  "version": "1",
+  "anchors": [
+    { "id": "goal.intake", "type": "Goal", "meaning": "Staff can log a service request with a priority and an optional contact" },
+    { "id": "goal.workflow", "type": "Goal", "meaning": "Requests move open -> active -> resolved, with a recorded resolution, and can be reopened or escalated" },
+    { "id": "goal.private-session", "type": "Goal", "meaning": "Requests containing personal contact data do not outlive the browser session" },
+    { "id": "entity.service-request", "type": "Entity", "meaning": "A request for service: title, priority, workflow status, resolution note and requester contact" },
+    { "id": "state.requests", "type": "State", "meaning": "Requests handled at this desk during the current session" },
+    { "id": "capability.request.open", "type": "Capability", "meaning": "Log a new request" },
+    { "id": "capability.request.start", "type": "Capability", "meaning": "Begin work on an open request" },
+    { "id": "capability.request.resolve", "type": "Capability", "meaning": "Resolve an active request with a resolution note" },
+    { "id": "capability.request.reopen", "type": "Capability", "meaning": "Return a resolved request to active work" },
+    { "id": "capability.request.escalate", "type": "Capability", "meaning": "Raise an unresolved request to urgent priority" },
+    { "id": "capability.request.archive", "type": "Capability", "meaning": "Remove every resolved request from the desk" },
+    { "id": "policy.offline", "type": "Policy", "meaning": "No application-initiated network connections; local static document loading only" }
+  ]
+}

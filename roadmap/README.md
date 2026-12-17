@@ -4,6 +4,14 @@ This roadmap tracks the near-term path from draft research specification to mini
 
 It is intentionally narrow. AICL has many research possibilities, but the immediate goal is to make the core pipeline reviewable, testable, and eventually executable.
 
+> **Status note (2026-12-17).** The pipeline is now executable: profile `aicl.offline-todo/1` (accepted) and the proposed profile `aicl.contract/2` ([ADR-009](../spec/decisions/ADR-009.md)) cover the validator, obligation/evidence and materializer goals of Phases 3–5 in a vNext form (evidence mechanisms replace proof tiers; see [`docs/MIGRATION_VNEXT.md`](../docs/MIGRATION_VNEXT.md)). Suggested next steps, each measurable with `npm run benchmark`:
+>
+> 1. Maintainer decision on ADR-009.
+> 2. Transition properties (e.g. allowed status changes): in the benchmark's seeded-defect experiment 6 of 17 mutants survive — 3 workflow-order changes that state-only invariants cannot express, and 3 guards whose removal only permits harmless no-ops.
+> 3. An unbounded mechanism (SMT or inductive proof checking) for the same obligations, reported separately from bounded results.
+> 4. A second target adapter to test whether one contract preserves behaviour across platforms (benchmark E of the initial verdict).
+> 5. The enterprise service-resolution fixture as a profile-2 contract, and an agent-authoring study: contract-check repair rounds versus unconstrained generation.
+
 ## Phase 1 — Public Review and Contradiction Hardening
 
 Goal:
